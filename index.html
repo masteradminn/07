@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Control Panel</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-user-select:none;-moz-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page active">
+<div class="bg-circle circle1"></div>
+<div class="bg-circle circle2"></div>
+<div class="bg-circle circle3"></div>
+<div class="login-container">
+<div class="login-icon">🔐</div>
+<p class="login-subtitle">Enter your credentials to continue</p>
+<div class="glass-card login-card">
+<div class="input-group">
+<label>Email Address</label>
+<input type="email" id="loginEmail" placeholder="Enter your email" autocomplete="off"/>
+</div>
+<div class="input-group">
+<label>Password</label>
+<div class="password-wrapper">
+<input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="off"/>
+<button class="toggle-pass" onclick="togglePassword()">👁️</button>
+</div>
+</div>
+<div id="loginError" class="error-msg hidden">❌ Invalid credentials</div>
+<button class="btn-primary" id="loginBtn" onclick="doLogin()">Sign In →</button>
+</div>
+<p class="login-footer">🔒 Secure Access Only</p>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="page hidden">
+<div class="bg-circle circle1"></div>
+<div class="bg-circle circle2"></div>
+<div class="bg-circle circle3"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+<div class="navbar-left">
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+<span class="nav-title">Control Panel</span>
+</div>
+<div class="navbar-right">
+<span class="nav-user">👤 Master Admin</span>
+<button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<div class="sidebar-logo">⚡</div>
+<div class="sidebar-title">Control Panel</div>
+</div>
+<nav class="sidebar-nav">
+<a href="#" class="nav-item active" onclick="showPage('dashboard')">
+<span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+</a>
+<a href="#" class="nav-item" onclick="showPage('adminusers')">
+<span class="nav-icon">👤</span><span class="nav-text">Admin Users</span>
+</a>
+<a href="#" class="nav-item" onclick="showPage('users')">
+<span class="nav-icon">👥</span><span class="nav-text">All Users</span>
+</a>
+<a href="#" class="nav-item" onclick="showPage('create')">
+<span class="nav-icon">➕</span><span class="nav-text">Create New User</span>
+</a>
+<a href="#" class="nav-item" onclick="showPage('appids')">
+<span class="nav-icon">🔑</span><span class="nav-text">App IDs</span>
+</a>
+</nav>
+<div class="sidebar-footer">
+<button class="btn-logout-sidebar" onclick="logout()">🚪 Logout</button>
+</div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content" id="mainContent">
+
+<div id="loadingState" class="loading-state">
+<div class="spinner"></div>
+<p>Loading data...</p>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboardPage" class="content-page active">
+<div class="page-header">
+<h1>📊 Dashboard</h1>
+<button class="btn-refresh" onclick="loadData()">🔄 Refresh</button>
+</div>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-icon">👥</div>
+<div class="stat-info">
+<div class="stat-number" id="totalUsers">0</div>
+<div class="stat-label">Total Users</div>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">✅</div>
+<div class="stat-info">
+<div class="stat-number" id="activeUsers">0</div>
+<div class="stat-label">Active Users</div>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">🔒</div>
+<div class="stat-info">
+<div class="stat-number" id="blockedUsers">0</div>
+<div class="stat-label">Blocked Users</div>
+</div>
+</div>
+<div class="stat-card">
+<div class="stat-icon">🔑</div>
+<div class="stat-info">
+<div class="stat-number" id="totalAppIds">0</div>
+<div class="stat-label">App IDs</div>
+</div>
+</div>
+</div>
+<div class="section-header">
+<h2>Recent Admin Users</h2>
+<button class="btn-link" onclick="showPage('adminusers')">View All →</button>
+</div>
+<div id="recentUsersList" class="users-grid"></div>
+</div>
+
+<!-- ADMIN USERS PAGE -->
+<div id="adminusersPage" class="content-page hidden">
+<div class="page-header">
+<h1>👤 Admin Users</h1>
+<button class="btn-primary small" onclick="showPage('create')">➕ Add New</button>
+</div>
+<div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+<span style="font-size:18px">ℹ️</span>
+<p style="font-size:13px;color:rgba(255,255,255,0.7);margin:0;line-height:1.5">Each user needs their own Admin App build with their unique App ID placed in AdminConstants.java</p>
+</div>
+<div id="adminUsersList"></div>
+</div>
+
+<!-- ALL USERS PAGE -->
+<div id="usersPage" class="content-page hidden">
+<div class="page-header">
+<h1>👥 All Users</h1>
+<button class="btn-primary small" onclick="showPage('create')">➕ Add New</button>
+</div>
+<div class="search-bar">
+<span class="search-icon">🔍</span>
+<input type="text" id="searchUsers" placeholder="Search users..." oninput="searchUsers()"/>
+</div>
+<div id="allUsersList" class="users-grid"></div>
+</div>
+
+<!-- CREATE USER PAGE -->
+<div id="createPage" class="content-page hidden">
+<div class="page-header">
+<h1>➕ Create New Admin User</h1>
+</div>
+<div class="form-card glass-card">
+<div class="form-grid">
+<div class="input-group">
+<label>Person Name</label>
+<input type="text" id="newName" placeholder="e.g. John Smith"/>
+</div>
+<div class="input-group">
+<label>App ID (Unique)</label>
+<div class="input-with-btn">
+<input type="text" id="newAppId" placeholder="Click Generate" readonly/>
+<button class="btn-generate" onclick="generateAppId()">🎲 Generate</button>
+</div>
+<small>Put this in AdminConstants.java of their Admin App</small>
+</div>
+<div class="input-group">
+<label>Login Email</label>
+<input type="email" id="newEmail" placeholder="e.g. user@example.com"/>
+</div>
+<div class="input-group">
+<label>Login Password</label>
+<div class="input-with-btn">
+<input type="text" id="newPassword" placeholder="Min 6 characters"/>
+<button class="btn-generate" onclick="generatePassword()">🎲 Generate</button>
+</div>
+</div>
+<div class="input-group">
+<label>Notes (Optional)</label>
+<input type="text" id="newNotes" placeholder="e.g. VIP client"/>
+</div>
+</div>
+
+<div id="newUserInfo" class="info-box hidden">
+<h3>📋 New User Info</h3>
+<p>Share this with the person:</p>
+<div class="info-grid">
+<div class="info-item">
+<span class="info-label">App ID:</span>
+<span id="infoAppId" class="info-value"></span>
+</div>
+<div class="info-item">
+<span class="info-label">Email:</span>
+<span id="infoEmail" class="info-value"></span>
+</div>
+<div class="info-item">
+<span class="info-label">Password:</span>
+<span id="infoPassword" class="info-value"></span>
+</div>
+</div>
+<button class="btn-copy" onclick="copyUserInfo()">📋 Copy All Info</button>
+</div>
+
+<div id="createMsg" class="success-msg hidden"></div>
+
+<div class="btn-row">
+<button class="btn-primary" onclick="createUser()">✅ Create User</button>
+<button class="btn-secondary" onclick="clearCreateForm()">🗑️ Clear</button>
+</div>
+</div>
+</div>
+
+<!-- APP IDs PAGE -->
+<div id="appidsPage" class="content-page hidden">
+<div class="page-header">
+<h1>🔑 App IDs Overview</h1>
+</div>
+<div id="appIdsList" class="appids-grid"></div>
+</div>
+
+</div>
+</div>
+
+<!-- USER MODAL -->
+<div id="userModal" class="modal hidden">
+<div class="modal-overlay" onclick="closeModal()"></div>
+<div class="modal-content glass-card">
+<div class="modal-header">
+<h2 id="modalUserName">User Name</h2>
+<button class="modal-close" onclick="closeModal()">✕</button>
+</div>
+<div class="modal-body">
+<div class="user-detail-info">
+<div class="detail-row">
+<span class="detail-label">App ID:</span>
+<span id="modalAppId" class="detail-value code"></span>
+<button class="btn-tiny" onclick="copyAppId()">📋</button>
+</div>
+<div class="detail-row">
+<span class="detail-label">Status:</span>
+<span id="modalStatus" class="badge"></span>
+</div>
+<div class="detail-row">
+<span class="detail-label">Created:</span>
+<span id="modalCreated" class="detail-value"></span>
+</div>
+<div class="detail-row">
+<span class="detail-label">Notes:</span>
+<span id="modalNotes" class="detail-value"></span>
+</div>
+</div>
+<div class="edit-section">
+<h3>✏️ Edit Credentials</h3>
+<div class="input-group">
+<label>Email</label>
+<input type="email" id="editEmail" placeholder="New email"/>
+</div>
+<div class="input-group">
+<label>Password</label>
+<div class="input-with-btn">
+<input type="text" id="editPassword" placeholder="New password"/>
+<button class="btn-generate" onclick="generateEditPassword()">🎲</button>
+</div>
+</div>
+<div class="input-group">
+<label>Notes</label>
+<input type="text" id="editNotes" placeholder="Update notes"/>
+</div>
+<button class="btn-primary full" onclick="saveUserChanges()">💾 Save Changes</button>
+</div>
+<div class="action-buttons">
+<button id="blockBtn" class="btn-danger" onclick="toggleBlock()">🔒 Block User</button>
+<button class="btn-warning" onclick="deleteUser()">🗑️ Delete User</button>
+</div>
+<div id="modalMsg" class="success-msg hidden"></div>
+</div>
+</div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+<script>
+(function(){
+// Block right click
+document.addEventListener('contextmenu',function(e){e.preventDefault();return false;});
+
+// Block keyboard shortcuts
+document.addEventListener('keydown',function(e){
+var k=e.keyCode;
+// F12
+if(k===123){e.preventDefault();return false;}
+// Ctrl+Shift+I
+if(e.ctrlKey&&e.shiftKey&&k===73){e.preventDefault();return false;}
+// Ctrl+Shift+J
+if(e.ctrlKey&&e.shiftKey&&k===74){e.preventDefault();return false;}
+// Ctrl+Shift+C
+if(e.ctrlKey&&e.shiftKey&&k===67){e.preventDefault();return false;}
+// Ctrl+U
+if(e.ctrlKey&&k===85){e.preventDefault();return false;}
+// Ctrl+S
+if(e.ctrlKey&&k===83){e.preventDefault();return false;}
+// Ctrl+A
+if(e.ctrlKey&&k===65){e.preventDefault();return false;}
+// Ctrl+P (print)
+if(e.ctrlKey&&k===80){e.preventDefault();return false;}
+});
+
+// Detect DevTools
+var d=false;
+setInterval(function(){
+var w=window.outerWidth-window.innerWidth>160;
+var h=window.outerHeight-window.innerHeight>160;
+if(w||h){
+if(!d){
+d=true;
+sessionStorage.clear();
+document.open();
+document.write('<html><body style="margin:0;background:#0F0C29;display:flex;align-items:center;justify-content:center;height:100vh;font-family:Inter,sans-serif"><div style="text-align:center;color:#FF5252"><div style="font-size:80px">🔒</div><h1 style="font-size:28px;margin:16px 0 8px">Access Denied</h1><p style="color:rgba(255,255,255,0.5);font-size:14px">Developer tools are not allowed</p></div></body></html>');
+document.close();
+}
+}else{d=false;}
+},500);
+
+// Disable drag
+document.addEventListener('dragstart',function(e){e.preventDefault();});
+
+// Disable print screen (partial)
+window.addEventListener('keyup',function(e){
+if(e.keyCode===44){
+// Print screen pressed
+sessionStorage.clear();
+}
+});
+})();
+</script>
+
+</body>
+</html>
